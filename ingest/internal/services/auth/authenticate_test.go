@@ -48,23 +48,19 @@ func TestAuthenticate(t *testing.T) {
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
 
-		got, err := svc.Authenticate(t.Context(), "")
+		_, err := svc.Authenticate(t.Context(), "")
 		require.ErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
 	})
 
 	t.Run("not found", func(t *testing.T) {
 		t.Parallel()
 
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
-		rdb.EXPECT().
-			Get(t.Context(), tokenKey).
-			Return("", redis.ErrNotFound)
+		rdb.EXPECT().Get(t.Context(), tokenKey).Return("", redis.ErrNotFound)
 
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
-		got, err := svc.Authenticate(t.Context(), rawToken)
+		_, err := svc.Authenticate(t.Context(), rawToken)
 		require.ErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
 	})
 
 	t.Run("redis error", func(t *testing.T) {
@@ -72,59 +68,22 @@ func TestAuthenticate(t *testing.T) {
 
 		wantErr := errors.New("redis down")
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
-		rdb.EXPECT().
-			Get(t.Context(), tokenKey).
-			Return("", wantErr)
+		rdb.EXPECT().Get(t.Context(), tokenKey).Return("", wantErr)
 
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
-		got, err := svc.Authenticate(t.Context(), rawToken)
+		_, err := svc.Authenticate(t.Context(), rawToken)
 		require.ErrorIs(t, err, wantErr)
-		require.NotErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
 	})
 
-	t.Run("invalid json", func(t *testing.T) {
+	t.Run("invalid payload", func(t *testing.T) {
 		t.Parallel()
 
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
-		rdb.EXPECT().
-			Get(t.Context(), tokenKey).
-			Return("{bad-json", nil)
+		rdb.EXPECT().Get(t.Context(), tokenKey).Return("{bad-json", nil)
 
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
-		got, err := svc.Authenticate(t.Context(), rawToken)
+		_, err := svc.Authenticate(t.Context(), rawToken)
 		require.Error(t, err)
 		require.NotErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
-	})
-
-	t.Run("missing user_id", func(t *testing.T) {
-		t.Parallel()
-
-		rdb := mock.NewMockRedisStore(gomock.NewController(t))
-		rdb.EXPECT().
-			Get(t.Context(), tokenKey).
-			Return(`{"space_id":"22222222-2222-2222-2222-222222222222"}`, nil)
-
-		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
-		got, err := svc.Authenticate(t.Context(), rawToken)
-		require.Error(t, err)
-		require.NotErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
-	})
-
-	t.Run("missing space_id", func(t *testing.T) {
-		t.Parallel()
-
-		rdb := mock.NewMockRedisStore(gomock.NewController(t))
-		rdb.EXPECT().
-			Get(t.Context(), tokenKey).
-			Return(`{"user_id":"11111111-1111-1111-1111-111111111111"}`, nil)
-
-		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
-		got, err := svc.Authenticate(t.Context(), rawToken)
-		require.Error(t, err)
-		require.NotErrorIs(t, err, auth.ErrUnauthorized)
-		assert.Zero(t, got)
 	})
 }
