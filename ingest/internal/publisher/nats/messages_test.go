@@ -99,6 +99,17 @@ func TestPublishMessage(t *testing.T) {
 		}`, string(published))
 	})
 
+	t.Run("marshal error", func(t *testing.T) {
+		t.Parallel()
+
+		invalid := msg
+		invalid.Meta = json.RawMessage("{")
+
+		client := mock.NewMockClient(gomock.NewController(t))
+		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
+		require.Error(t, pub.PublishMessage(t.Context(), p, invalid))
+	})
+
 	t.Run("publish error", func(t *testing.T) {
 		t.Parallel()
 
