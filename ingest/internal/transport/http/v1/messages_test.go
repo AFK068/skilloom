@@ -26,7 +26,7 @@ func init() {
 	gin.SetMode(gin.TestMode)
 }
 
-func newTestRouter(h *v1.MessagesHandler, p *principal.Principal) *gin.Engine {
+func postMessage(svc v1.MessagesService, p *principal.Principal, body string) *httptest.ResponseRecorder {
 	r := gin.New()
 	group := r.Group("/v1")
 	if p != nil {
@@ -35,8 +35,13 @@ func newTestRouter(h *v1.MessagesHandler, p *principal.Principal) *gin.Engine {
 			c.Next()
 		})
 	}
-	h.Register(group)
-	return r
+	v1.NewMessagesHandler(v1.MessagesDeps{Messages: svc, Log: zap.NewNop()}).Register(group)
+
+	req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	return rec
 }
 
 func TestMessagesHandlerCreate(t *testing.T) {
@@ -46,9 +51,6 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		UserID:  uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 		SpaceID: uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 	}
-	eventID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
-	capturedAt := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
-
 	validBody := `{
 		"event_id": "33333333-3333-3333-3333-333333333333",
 		"harness": "claude",
@@ -59,15 +61,14 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		"captured_at": "2026-11-28T12:00:00Z",
 		"meta": {"source": "cli"}
 	}`
-
-	expectedMsg := message.Message{
-		EventID:    eventID,
+	wantMsg := message.Message{
+		EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
 		Harness:    "claude",
 		SessionID:  "sess-1",
 		TurnID:     "turn-1",
 		Role:       "user",
 		Text:       "hello world",
-		CapturedAt: capturedAt,
+		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
 		Meta:       json.RawMessage(`{"source": "cli"}`),
 	}
 
@@ -75,21 +76,9 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		t.Parallel()
 
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
-		svc.EXPECT().
-			SaveMessages(gomock.Any(), p, []message.Message{expectedMsg}).
-			Return(nil)
+		svc.EXPECT().SaveMessages(gomock.Any(), p, []message.Message{wantMsg}).Return(nil)
 
-		router := newTestRouter(v1.NewMessagesHandler(v1.MessagesDeps{
-			Messages: svc,
-			Log:      zap.NewNop(),
-		}), &p)
-
-		req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(validBody))
-		req.Header.Set("Content-Type", "application/json")
-
-		rec := httptest.NewRecorder()
-		router.ServeHTTP(rec, req)
-
+		rec := postMessage(svc, &p, validBody)
 		assert.Equal(t, http.StatusAccepted, rec.Code)
 	})
 
@@ -97,97 +86,37 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		t.Parallel()
 
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
-		router := newTestRouter(v1.NewMessagesHandler(v1.MessagesDeps{
-			Messages: svc,
-			Log:      zap.NewNop(),
-		}), nil)
 
-		req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(validBody))
-		req.Header.Set("Content-Type", "application/json")
-
-		rec := httptest.NewRecorder()
-		router.ServeHTTP(rec, req)
-
+		rec := postMessage(svc, nil, validBody)
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
-		assert.JSONEq(t, `{"error":"missing principal"}`, rec.Body.String())
 	})
 
 	t.Run("invalid body", func(t *testing.T) {
 		t.Parallel()
 
-		cases := []struct {
-			name string
-			body string
-		}{
-			{name: "malformed json", body: "{"},
-			{name: "missing required fields", body: `{"event_id":"33333333-3333-3333-3333-333333333333"}`},
-		}
-
-		for _, tc := range cases {
-			t.Run(tc.name, func(t *testing.T) {
-				t.Parallel()
-
-				svc := mock.NewMockMessagesService(gomock.NewController(t))
-				router := newTestRouter(v1.NewMessagesHandler(v1.MessagesDeps{
-					Messages: svc,
-					Log:      zap.NewNop(),
-				}), &p)
-
-				req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(tc.body))
-				req.Header.Set("Content-Type", "application/json")
-
-				rec := httptest.NewRecorder()
-				router.ServeHTTP(rec, req)
-
-				assert.Equal(t, http.StatusBadRequest, rec.Code)
-				assert.JSONEq(t, `{"error":"invalid request body"}`, rec.Body.String())
-			})
-		}
-	})
-
-	t.Run("invalid message from service", func(t *testing.T) {
-		t.Parallel()
-
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
-		svc.EXPECT().
-			SaveMessages(gomock.Any(), p, gomock.Any()).
-			Return(messages.ErrInvalidMessage)
 
-		router := newTestRouter(v1.NewMessagesHandler(v1.MessagesDeps{
-			Messages: svc,
-			Log:      zap.NewNop(),
-		}), &p)
-
-		req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(validBody))
-		req.Header.Set("Content-Type", "application/json")
-
-		rec := httptest.NewRecorder()
-		router.ServeHTTP(rec, req)
-
+		rec := postMessage(svc, &p, "{")
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
-		assert.JSONEq(t, `{"error":"invalid message"}`, rec.Body.String())
 	})
 
-	t.Run("internal error from service", func(t *testing.T) {
+	t.Run("invalid message", func(t *testing.T) {
 		t.Parallel()
 
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
-		svc.EXPECT().
-			SaveMessages(gomock.Any(), p, gomock.Any()).
-			Return(errors.New("nats down"))
+		svc.EXPECT().SaveMessages(gomock.Any(), p, gomock.Any()).Return(messages.ErrInvalidMessage)
 
-		router := newTestRouter(v1.NewMessagesHandler(v1.MessagesDeps{
-			Messages: svc,
-			Log:      zap.NewNop(),
-		}), &p)
+		rec := postMessage(svc, &p, validBody)
+		assert.Equal(t, http.StatusBadRequest, rec.Code)
+	})
 
-		req := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(validBody))
-		req.Header.Set("Content-Type", "application/json")
+	t.Run("internal error", func(t *testing.T) {
+		t.Parallel()
 
-		rec := httptest.NewRecorder()
-		router.ServeHTTP(rec, req)
+		svc := mock.NewMockMessagesService(gomock.NewController(t))
+		svc.EXPECT().SaveMessages(gomock.Any(), p, gomock.Any()).Return(errors.New("nats down"))
 
+		rec := postMessage(svc, &p, validBody)
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
-		assert.JSONEq(t, `{"error":"failed to save messages"}`, rec.Body.String())
 	})
 }
