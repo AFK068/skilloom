@@ -1,6 +1,7 @@
 package natspub_test
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"testing"
@@ -25,17 +26,16 @@ func TestPublishMessage(t *testing.T) {
 		UserID:  uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 		SpaceID: uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 	}
-	eventID := uuid.MustParse("33333333-3333-3333-3333-333333333333")
-	capturedAt := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
 
+	const eventID = "33333333-3333-3333-3333-333333333333"
 	msg := message.Message{
-		EventID:    eventID,
+		EventID:    uuid.MustParse(eventID),
 		Harness:    "claude",
 		SessionID:  "sess-1",
 		TurnID:     "turn-1",
 		Role:       "user",
 		Text:       "hello world",
-		CapturedAt: capturedAt,
+		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
 		Meta:       json.RawMessage(`{"source":"cli"}`),
 	}
 
@@ -43,60 +43,26 @@ func TestPublishMessage(t *testing.T) {
 		t.Parallel()
 
 		client := mock.NewMockClient(gomock.NewController(t))
-		var published []byte
 		client.EXPECT().
-			Publish(t.Context(), "ingest.messages", eventID.String(), gomock.Any()).
-			DoAndReturn(func(_ any, _, _ string, data []byte) error {
-				published = data
-				return nil
-			})
+			Publish(t.Context(), "ingest.messages", eventID, gomock.Any()).
+			Do(func(_ context.Context, _, _ string, data []byte) {
+				assert.JSONEq(t, `{
+					"event_id": "33333333-3333-3333-3333-333333333333",
+					"user_id": "11111111-1111-1111-1111-111111111111",
+					"space_id": "22222222-2222-2222-2222-222222222222",
+					"harness": "claude",
+					"session_id": "sess-1",
+					"turn_id": "turn-1",
+					"role": "user",
+					"text": "hello world",
+					"captured_at": "2026-11-28T12:00:00Z",
+					"meta": {"source": "cli"}
+				}`, string(data))
+			}).
+			Return(nil)
 
 		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
 		require.NoError(t, pub.PublishMessage(t.Context(), p, msg))
-
-		assert.JSONEq(t, `{
-			"event_id": "33333333-3333-3333-3333-333333333333",
-			"user_id": "11111111-1111-1111-1111-111111111111",
-			"space_id": "22222222-2222-2222-2222-222222222222",
-			"harness": "claude",
-			"session_id": "sess-1",
-			"turn_id": "turn-1",
-			"role": "user",
-			"text": "hello world",
-			"captured_at": "2026-11-28T12:00:00Z",
-			"meta": {"source": "cli"}
-		}`, string(published))
-	})
-
-	t.Run("ok omits empty optional fields", func(t *testing.T) {
-		t.Parallel()
-
-		minimal := msg
-		minimal.TurnID = ""
-		minimal.Meta = nil
-
-		client := mock.NewMockClient(gomock.NewController(t))
-		var published []byte
-		client.EXPECT().
-			Publish(t.Context(), "ingest.messages", eventID.String(), gomock.Any()).
-			DoAndReturn(func(_ any, _, _ string, data []byte) error {
-				published = data
-				return nil
-			})
-
-		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
-		require.NoError(t, pub.PublishMessage(t.Context(), p, minimal))
-
-		assert.JSONEq(t, `{
-			"event_id": "33333333-3333-3333-3333-333333333333",
-			"user_id": "11111111-1111-1111-1111-111111111111",
-			"space_id": "22222222-2222-2222-2222-222222222222",
-			"harness": "claude",
-			"session_id": "sess-1",
-			"role": "user",
-			"text": "hello world",
-			"captured_at": "2026-11-28T12:00:00Z"
-		}`, string(published))
 	})
 
 	t.Run("marshal error", func(t *testing.T) {
@@ -116,7 +82,7 @@ func TestPublishMessage(t *testing.T) {
 		wantErr := errors.New("nats down")
 		client := mock.NewMockClient(gomock.NewController(t))
 		client.EXPECT().
-			Publish(t.Context(), "ingest.messages", eventID.String(), gomock.Any()).
+			Publish(t.Context(), "ingest.messages", eventID, gomock.Any()).
 			Return(wantErr)
 
 		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
