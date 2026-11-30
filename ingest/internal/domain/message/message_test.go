@@ -18,7 +18,6 @@ func TestMessageValidate(t *testing.T) {
 		EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
 		Harness:    "claude",
 		SessionID:  "sess-1",
-		TurnID:     "turn-1",
 		Role:       "user",
 		Text:       "hello world",
 		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
@@ -35,7 +34,6 @@ func TestMessageValidate(t *testing.T) {
 		t.Parallel()
 
 		msg := valid
-		msg.TurnID = ""
 		msg.Meta = nil
 
 		require.NoError(t, msg.Validate())

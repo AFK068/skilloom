@@ -12,7 +12,6 @@ type Message struct {
 	EventID    uuid.UUID
 	Harness    string
 	SessionID  string
-	TurnID     string
 	Role       string
 	Text       string
 	CapturedAt time.Time
