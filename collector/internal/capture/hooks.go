@@ -17,7 +17,6 @@ import (
 
 type hookInput struct {
 	SessionID            string `json:"session_id"`
-	TurnID               string `json:"turn_id"`
 	TranscriptPath       string `json:"transcript_path"`
 	Prompt               string `json:"prompt"`
 	LastAssistantMessage string `json:"last_assistant_message"`
@@ -49,7 +48,6 @@ func readMessage(agent harness.Harness, author role.Role, input io.Reader) (*mes
 		EventID:    uuid.New(),
 		Harness:    agent,
 		SessionID:  event.SessionID,
-		TurnID:     event.TurnID,
 		Role:       author,
 		Text:       text,
 		CapturedAt: time.Now().UTC(),
