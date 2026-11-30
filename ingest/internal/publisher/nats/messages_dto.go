@@ -16,7 +16,6 @@ type messagePayload struct {
 	SpaceID    uuid.UUID       `json:"space_id"`
 	Harness    string          `json:"harness"`
 	SessionID  string          `json:"session_id"`
-	TurnID     string          `json:"turn_id,omitempty"`
 	Role       string          `json:"role"`
 	Text       string          `json:"text"`
 	CapturedAt time.Time       `json:"captured_at"`
@@ -30,7 +29,6 @@ func toMessagePayload(p principal.Principal, msg message.Message) messagePayload
 		SpaceID:    p.SpaceID,
 		Harness:    msg.Harness,
 		SessionID:  msg.SessionID,
-		TurnID:     msg.TurnID,
 		Role:       msg.Role,
 		Text:       msg.Text,
 		CapturedAt: msg.CapturedAt,
