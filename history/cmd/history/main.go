@@ -7,6 +7,7 @@ import (
 
 	"github.com/AFK068/skilloom/history/internal/config"
 	"github.com/AFK068/skilloom/history/internal/migrator"
+	"github.com/AFK068/skilloom/history/internal/natsclient"
 	historystore "github.com/AFK068/skilloom/history/internal/store/history"
 	"github.com/AFK068/skilloom/history/internal/store/postgres"
 )
@@ -20,6 +21,7 @@ func main() {
 		config.Module,
 		postgres.Module,
 		migrator.Module,
+		natsclient.Module,
 		historystore.Module,
 	).Run()
 }
