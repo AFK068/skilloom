@@ -16,3 +16,8 @@ type Message struct {
 	CapturedAt time.Time
 	CreatedAt  time.Time
 }
+
+type Incoming struct {
+	Session Session
+	Message Message
+}
