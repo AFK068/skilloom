@@ -11,10 +11,15 @@ const defaultConfigPath = "config.yaml"
 
 type Config struct {
 	Postgres PostgresConfig `yaml:"postgres"`
+	NATS     NATSConfig     `yaml:"nats"`
 }
 
 type PostgresConfig struct {
 	DSN string `yaml:"dsn" env:"POSTGRES_DSN"`
+}
+
+type NATSConfig struct {
+	URL string `yaml:"url" env:"NATS_URL" env-default:"nats://127.0.0.1:4222"`
 }
 
 func Load() (Config, error) {
