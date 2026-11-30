@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/nats-io/nats.go/jetstream"
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
 	"github.com/AFK068/skilloom/ingest/internal/natsclient"
@@ -29,7 +29,7 @@ func TestPublish(t *testing.T) {
 		err := c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi"))
 
 		// ASSERT
-		assert.NoError(t, err)
+		require.NoError(t, err)
 	})
 
 	t.Run("without msg id", func(t *testing.T) {
@@ -46,7 +46,7 @@ func TestPublish(t *testing.T) {
 		err := c.Publish(t.Context(), "ingest.messages", "", []byte("hi"))
 
 		// ASSERT
-		assert.NoError(t, err)
+		require.NoError(t, err)
 	})
 
 	t.Run("error", func(t *testing.T) {
@@ -64,6 +64,6 @@ func TestPublish(t *testing.T) {
 		err := c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi"))
 
 		// ASSERT
-		assert.ErrorIs(t, err, wantErr)
+		require.ErrorIs(t, err, wantErr)
 	})
 }
