@@ -66,14 +66,14 @@ func New(d Deps) (*Client, error) {
 	c.log.Info("connected", zap.String("url", conn.ConnectedUrl()))
 
 	d.LC.Append(fx.Hook{
-		OnStart: c.ensureStream,
+		OnStart: c.EnsureStream,
 		OnStop:  c.close,
 	})
 
 	return c, nil
 }
 
-func (c *Client) ensureStream(ctx context.Context) error {
+func (c *Client) EnsureStream(ctx context.Context) error {
 	_, err := c.JS.CreateOrUpdateStream(ctx, jetstream.StreamConfig{
 		Name:      streamName,
 		Subjects:  []string{streamSubjects},

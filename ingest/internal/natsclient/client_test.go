@@ -1,4 +1,4 @@
-package natsclient
+package natsclient_test
 
 import (
 	"errors"
@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
+	"github.com/AFK068/skilloom/ingest/internal/natsclient"
 	"github.com/AFK068/skilloom/ingest/internal/natsclient/mock"
 )
 
@@ -27,10 +28,10 @@ func TestEnsureStream(t *testing.T) {
 		// ARRANGE
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().CreateOrUpdateStream(t.Context(), cfg).Return(nil, nil)
-		c := &Client{JS: js}
+		c := &natsclient.Client{JS: js}
 
 		// ACT
-		err := c.ensureStream(t.Context())
+		err := c.EnsureStream(t.Context())
 
 		// ASSERT
 		require.NoError(t, err)
@@ -43,10 +44,10 @@ func TestEnsureStream(t *testing.T) {
 		wantErr := errors.New("jetstream down")
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().CreateOrUpdateStream(t.Context(), cfg).Return(nil, wantErr)
-		c := &Client{JS: js}
+		c := &natsclient.Client{JS: js}
 
 		// ACT
-		err := c.ensureStream(t.Context())
+		err := c.EnsureStream(t.Context())
 
 		// ASSERT
 		require.ErrorIs(t, err, wantErr)
