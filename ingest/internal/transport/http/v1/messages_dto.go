@@ -13,7 +13,6 @@ type createMessageRequest struct {
 	EventID    uuid.UUID       `json:"event_id"    binding:"required"`
 	Harness    string          `json:"harness"     binding:"required"`
 	SessionID  string          `json:"session_id"  binding:"required"`
-	TurnID     string          `json:"turn_id"`
 	Role       string          `json:"role"        binding:"required"`
 	Text       string          `json:"text"        binding:"required"`
 	CapturedAt time.Time       `json:"captured_at" binding:"required"`
@@ -25,7 +24,6 @@ func (r createMessageRequest) toDomain() message.Message {
 		EventID:    r.EventID,
 		Harness:    r.Harness,
 		SessionID:  r.SessionID,
-		TurnID:     r.TurnID,
 		Role:       r.Role,
 		Text:       r.Text,
 		CapturedAt: r.CapturedAt,
