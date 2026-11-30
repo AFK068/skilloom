@@ -19,13 +19,17 @@ func TestGet(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRDB(gomock.NewController(t))
 		rdb.EXPECT().
 			Get(t.Context(), "k").
 			Return(goredis.NewStringResult("v", nil))
-
 		c := &redis.Client{RDB: rdb}
+
+		// ACT
 		got, err := c.Get(t.Context(), "k")
+
+		// ASSERT
 		require.NoError(t, err)
 		assert.Equal(t, "v", got)
 	})
@@ -33,13 +37,17 @@ func TestGet(t *testing.T) {
 	t.Run("not found", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRDB(gomock.NewController(t))
 		rdb.EXPECT().
 			Get(t.Context(), "k").
 			Return(goredis.NewStringResult("", goredis.Nil))
-
 		c := &redis.Client{RDB: rdb}
+
+		// ACT
 		got, err := c.Get(t.Context(), "k")
+
+		// ASSERT
 		require.ErrorIs(t, err, redis.ErrNotFound)
 		assert.Empty(t, got)
 	})
@@ -47,14 +55,18 @@ func TestGet(t *testing.T) {
 	t.Run("error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("redis down")
 		rdb := mock.NewMockRDB(gomock.NewController(t))
 		rdb.EXPECT().
 			Get(t.Context(), "k").
 			Return(goredis.NewStringResult("", wantErr))
-
 		c := &redis.Client{RDB: rdb}
+
+		// ACT
 		got, err := c.Get(t.Context(), "k")
+
+		// ASSERT
 		require.ErrorIs(t, err, wantErr)
 		assert.Empty(t, got)
 	})

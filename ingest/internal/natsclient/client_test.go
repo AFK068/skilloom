@@ -24,21 +24,31 @@ func TestEnsureStream(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().CreateOrUpdateStream(t.Context(), cfg).Return(nil, nil)
-
 		c := &Client{JS: js}
-		require.NoError(t, c.ensureStream(t.Context()))
+
+		// ACT
+		err := c.ensureStream(t.Context())
+
+		// ASSERT
+		require.NoError(t, err)
 	})
 
 	t.Run("error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("jetstream down")
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().CreateOrUpdateStream(t.Context(), cfg).Return(nil, wantErr)
-
 		c := &Client{JS: js}
-		require.ErrorIs(t, c.ensureStream(t.Context()), wantErr)
+
+		// ACT
+		err := c.ensureStream(t.Context())
+
+		// ASSERT
+		require.ErrorIs(t, err, wantErr)
 	})
 }

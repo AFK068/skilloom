@@ -73,48 +73,68 @@ func TestMessagesHandlerCreate(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
 		svc.EXPECT().SaveMessages(gomock.Any(), p, []message.Message{wantMsg}).Return(nil)
 
+		// ACT
 		rec := postMessage(svc, &p, validBody)
+
+		// ASSERT
 		assert.Equal(t, http.StatusAccepted, rec.Code)
 	})
 
 	t.Run("missing principal", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
 
+		// ACT
 		rec := postMessage(svc, nil, validBody)
+
+		// ASSERT
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
 	})
 
 	t.Run("invalid body", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
 
+		// ACT
 		rec := postMessage(svc, &p, "{")
+
+		// ASSERT
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 	})
 
 	t.Run("invalid message", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
 		svc.EXPECT().SaveMessages(gomock.Any(), p, gomock.Any()).Return(messages.ErrInvalidMessage)
 
+		// ACT
 		rec := postMessage(svc, &p, validBody)
+
+		// ASSERT
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 	})
 
 	t.Run("internal error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		svc := mock.NewMockMessagesService(gomock.NewController(t))
 		svc.EXPECT().SaveMessages(gomock.Any(), p, gomock.Any()).Return(errors.New("nats down"))
 
+		// ACT
 		rec := postMessage(svc, &p, validBody)
+
+		// ASSERT
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	})
 }

@@ -45,46 +45,64 @@ func TestSaveMessages(t *testing.T) {
 	t.Run("ok batch", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		pub := mock.NewMockPublisher(gomock.NewController(t))
 		gomock.InOrder(
 			pub.EXPECT().PublishMessage(t.Context(), p, msg1).Return(nil),
 			pub.EXPECT().PublishMessage(t.Context(), p, msg2).Return(nil),
 		)
-
 		svc := messages.New(messages.Deps{Publisher: pub, Log: zap.NewNop()})
-		require.NoError(t, svc.SaveMessages(t.Context(), p, []message.Message{msg1, msg2}))
+
+		// ACT
+		err := svc.SaveMessages(t.Context(), p, []message.Message{msg1, msg2})
+
+		// ASSERT
+		require.NoError(t, err)
 	})
 
 	t.Run("empty batch", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		pub := mock.NewMockPublisher(gomock.NewController(t))
 		svc := messages.New(messages.Deps{Publisher: pub, Log: zap.NewNop()})
 
-		require.ErrorIs(t, svc.SaveMessages(t.Context(), p, nil), messages.ErrInvalidMessage)
+		// ACT
+		err := svc.SaveMessages(t.Context(), p, nil)
+
+		// ASSERT
+		require.ErrorIs(t, err, messages.ErrInvalidMessage)
 	})
 
 	t.Run("invalid message skips publishing whole batch", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		invalid := msg2
 		invalid.EventID = uuid.Nil
-
 		pub := mock.NewMockPublisher(gomock.NewController(t))
 		svc := messages.New(messages.Deps{Publisher: pub, Log: zap.NewNop()})
 
-		require.ErrorIs(t, svc.SaveMessages(t.Context(), p, []message.Message{msg1, invalid}), messages.ErrInvalidMessage)
+		// ACT
+		err := svc.SaveMessages(t.Context(), p, []message.Message{msg1, invalid})
+
+		// ASSERT
+		require.ErrorIs(t, err, messages.ErrInvalidMessage)
 	})
 
 	t.Run("publish error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("nats down")
 		pub := mock.NewMockPublisher(gomock.NewController(t))
 		pub.EXPECT().PublishMessage(t.Context(), p, msg1).Return(wantErr)
-
 		svc := messages.New(messages.Deps{Publisher: pub, Log: zap.NewNop()})
+
+		// ACT
 		err := svc.SaveMessages(t.Context(), p, []message.Message{msg1})
+
+		// ASSERT
 		require.ErrorIs(t, err, wantErr)
 		require.NotErrorIs(t, err, messages.ErrInvalidMessage)
 	})

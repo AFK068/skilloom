@@ -27,16 +27,25 @@ func TestMessageValidate(t *testing.T) {
 	t.Run("valid full", func(t *testing.T) {
 		t.Parallel()
 
-		require.NoError(t, valid.Validate())
+		// ACT
+		err := valid.Validate()
+
+		// ASSERT
+		require.NoError(t, err)
 	})
 
 	t.Run("valid without optional fields", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		msg := valid
 		msg.Meta = nil
 
-		require.NoError(t, msg.Validate())
+		// ACT
+		err := msg.Validate()
+
+		// ASSERT
+		require.NoError(t, err)
 	})
 
 	cases := []struct {
@@ -55,10 +64,15 @@ func TestMessageValidate(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
+			// ARRANGE
 			msg := valid
 			tc.mutate(&msg)
 
-			require.Error(t, msg.Validate())
+			// ACT
+			err := msg.Validate()
+
+			// ASSERT
+			require.Error(t, err)
 		})
 	}
 }

@@ -18,37 +18,52 @@ func TestPublish(t *testing.T) {
 	t.Run("with msg id", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().
 			Publish(t.Context(), "ingest.messages", []byte("hi"), gomock.Any()).
 			Return(&jetstream.PubAck{}, nil)
-
 		c := &natsclient.Client{JS: js}
-		assert.NoError(t, c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi")))
+
+		// ACT
+		err := c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi"))
+
+		// ASSERT
+		assert.NoError(t, err)
 	})
 
 	t.Run("without msg id", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().
 			Publish(t.Context(), "ingest.messages", []byte("hi")).
 			Return(&jetstream.PubAck{}, nil)
-
 		c := &natsclient.Client{JS: js}
-		assert.NoError(t, c.Publish(t.Context(), "ingest.messages", "", []byte("hi")))
+
+		// ACT
+		err := c.Publish(t.Context(), "ingest.messages", "", []byte("hi"))
+
+		// ASSERT
+		assert.NoError(t, err)
 	})
 
 	t.Run("error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("nats down")
 		js := mock.NewMockJetStream(gomock.NewController(t))
 		js.EXPECT().
 			Publish(t.Context(), "ingest.messages", []byte("hi"), gomock.Any()).
 			Return(nil, wantErr)
-
 		c := &natsclient.Client{JS: js}
-		assert.ErrorIs(t, c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi")), wantErr)
+
+		// ACT
+		err := c.Publish(t.Context(), "ingest.messages", "id-1", []byte("hi"))
+
+		// ASSERT
+		assert.ErrorIs(t, err, wantErr)
 	})
 }

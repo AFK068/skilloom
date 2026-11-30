@@ -31,13 +31,17 @@ func TestAuthenticate(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		rdb.EXPECT().
 			Get(t.Context(), tokenKey).
 			Return(`{"user_id":"11111111-1111-1111-1111-111111111111","space_id":"22222222-2222-2222-2222-222222222222"}`, nil)
-
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
+
+		// ACT
 		got, err := svc.Authenticate(t.Context(), rawToken)
+
+		// ASSERT
 		require.NoError(t, err)
 		assert.Equal(t, principal.Principal{UserID: userID, SpaceID: spaceID}, got)
 	})
@@ -45,44 +49,60 @@ func TestAuthenticate(t *testing.T) {
 	t.Run("empty token", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
 
+		// ACT
 		_, err := svc.Authenticate(t.Context(), "")
+
+		// ASSERT
 		require.ErrorIs(t, err, auth.ErrUnauthorized)
 	})
 
 	t.Run("not found", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		rdb.EXPECT().Get(t.Context(), tokenKey).Return("", redis.ErrNotFound)
-
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
+
+		// ACT
 		_, err := svc.Authenticate(t.Context(), rawToken)
+
+		// ASSERT
 		require.ErrorIs(t, err, auth.ErrUnauthorized)
 	})
 
 	t.Run("redis error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("redis down")
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		rdb.EXPECT().Get(t.Context(), tokenKey).Return("", wantErr)
-
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
+
+		// ACT
 		_, err := svc.Authenticate(t.Context(), rawToken)
+
+		// ASSERT
 		require.ErrorIs(t, err, wantErr)
 	})
 
 	t.Run("invalid payload", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		rdb := mock.NewMockRedisStore(gomock.NewController(t))
 		rdb.EXPECT().Get(t.Context(), tokenKey).Return("{bad-json", nil)
-
 		svc := auth.New(auth.Deps{Redis: rdb, Log: zap.NewNop()})
+
+		// ACT
 		_, err := svc.Authenticate(t.Context(), rawToken)
+
+		// ASSERT
 		require.Error(t, err)
 		require.NotErrorIs(t, err, auth.ErrUnauthorized)
 	})

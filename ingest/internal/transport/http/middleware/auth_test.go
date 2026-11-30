@@ -24,11 +24,11 @@ func TestAuthHandle(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		want := principal.Principal{
 			UserID:  uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 			SpaceID: uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 		}
-
 		authenticator := mock.NewMockAuthenticator(gomock.NewController(t))
 		authenticator.EXPECT().Authenticate(gomock.Any(), "secret-token").Return(want, nil)
 		mw := middleware.NewAuth(middleware.AuthDeps{Auth: authenticator, Log: zap.NewNop()})
@@ -37,8 +37,11 @@ func TestAuthHandle(t *testing.T) {
 		c, _ := gin.CreateTestContext(rec)
 		c.Request = httptest.NewRequest(http.MethodGet, "/test", http.NoBody)
 		c.Request.Header.Set("Authorization", "Bearer secret-token")
+
+		// ACT
 		mw.Handle(c)
 
+		// ASSERT
 		got, ok := middleware.Principal(c)
 		assert.False(t, c.IsAborted())
 		assert.True(t, ok)
@@ -48,14 +51,18 @@ func TestAuthHandle(t *testing.T) {
 	t.Run("missing or invalid header", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		authenticator := mock.NewMockAuthenticator(gomock.NewController(t))
 		mw := middleware.NewAuth(middleware.AuthDeps{Auth: authenticator, Log: zap.NewNop()})
 
 		rec := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(rec)
 		c.Request = httptest.NewRequest(http.MethodGet, "/test", http.NoBody)
+
+		// ACT
 		mw.Handle(c)
 
+		// ASSERT
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
 		assert.True(t, c.IsAborted())
 	})
@@ -63,6 +70,7 @@ func TestAuthHandle(t *testing.T) {
 	t.Run("invalid token", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		authenticator := mock.NewMockAuthenticator(gomock.NewController(t))
 		authenticator.EXPECT().
 			Authenticate(gomock.Any(), "bad-token").
@@ -73,8 +81,11 @@ func TestAuthHandle(t *testing.T) {
 		c, _ := gin.CreateTestContext(rec)
 		c.Request = httptest.NewRequest(http.MethodGet, "/test", http.NoBody)
 		c.Request.Header.Set("Authorization", "Bearer bad-token")
+
+		// ACT
 		mw.Handle(c)
 
+		// ASSERT
 		assert.Equal(t, http.StatusUnauthorized, rec.Code)
 		assert.True(t, c.IsAborted())
 	})
@@ -82,6 +93,7 @@ func TestAuthHandle(t *testing.T) {
 	t.Run("internal error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		authenticator := mock.NewMockAuthenticator(gomock.NewController(t))
 		authenticator.EXPECT().
 			Authenticate(gomock.Any(), "secret-token").
@@ -92,8 +104,11 @@ func TestAuthHandle(t *testing.T) {
 		c, _ := gin.CreateTestContext(rec)
 		c.Request = httptest.NewRequest(http.MethodGet, "/test", http.NoBody)
 		c.Request.Header.Set("Authorization", "Bearer secret-token")
+
+		// ACT
 		mw.Handle(c)
 
+		// ASSERT
 		assert.Equal(t, http.StatusInternalServerError, rec.Code)
 		assert.True(t, c.IsAborted())
 	})

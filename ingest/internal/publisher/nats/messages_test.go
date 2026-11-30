@@ -41,6 +41,7 @@ func TestPublishMessage(t *testing.T) {
 	t.Run("ok", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		client := mock.NewMockClient(gomock.NewController(t))
 		client.EXPECT().
 			Publish(t.Context(), "ingest.messages", eventID, gomock.Any()).
@@ -58,32 +59,46 @@ func TestPublishMessage(t *testing.T) {
 				}`, string(data))
 			}).
 			Return(nil)
-
 		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
-		require.NoError(t, pub.PublishMessage(t.Context(), p, msg))
+
+		// ACT
+		err := pub.PublishMessage(t.Context(), p, msg)
+
+		// ASSERT
+		require.NoError(t, err)
 	})
 
 	t.Run("marshal error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		invalid := msg
 		invalid.Meta = json.RawMessage("{")
-
 		client := mock.NewMockClient(gomock.NewController(t))
 		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
-		require.Error(t, pub.PublishMessage(t.Context(), p, invalid))
+
+		// ACT
+		err := pub.PublishMessage(t.Context(), p, invalid)
+
+		// ASSERT
+		require.Error(t, err)
 	})
 
 	t.Run("publish error", func(t *testing.T) {
 		t.Parallel()
 
+		// ARRANGE
 		wantErr := errors.New("nats down")
 		client := mock.NewMockClient(gomock.NewController(t))
 		client.EXPECT().
 			Publish(t.Context(), "ingest.messages", eventID, gomock.Any()).
 			Return(wantErr)
-
 		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
-		require.ErrorIs(t, pub.PublishMessage(t.Context(), p, msg), wantErr)
+
+		// ACT
+		err := pub.PublishMessage(t.Context(), p, msg)
+
+		// ASSERT
+		require.ErrorIs(t, err, wantErr)
 	})
 }
