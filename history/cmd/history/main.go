@@ -15,7 +15,11 @@ import (
 )
 
 func main() {
-	fx.New(
+	fx.New(appOptions()...).Run()
+}
+
+func appOptions() []fx.Option {
+	return []fx.Option{
 		fx.Provide(func() (*zap.Logger, error) { return zap.NewProduction() }),
 		fx.WithLogger(func(l *zap.Logger) fxevent.Logger {
 			return &fxevent.ZapLogger{Logger: l}
@@ -27,5 +31,5 @@ func main() {
 		historystore.Module,
 		messages.Module,
 		natscons.Module,
-	).Run()
+	}
 }
