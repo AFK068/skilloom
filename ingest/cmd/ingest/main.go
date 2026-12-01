@@ -20,7 +20,11 @@ import (
 func main() {
 	gin.SetMode(gin.ReleaseMode)
 
-	fx.New(
+	fx.New(appOptions()...).Run()
+}
+
+func appOptions() []fx.Option {
+	return []fx.Option{
 		fx.Provide(func() (*zap.Logger, error) { return zap.NewProduction() }),
 		fx.WithLogger(func(l *zap.Logger) fxevent.Logger {
 			return &fxevent.ZapLogger{Logger: l}
@@ -34,5 +38,5 @@ func main() {
 		middleware.Module,
 		v1.Module,
 		httpserver.Module,
-	).Run()
+	}
 }
