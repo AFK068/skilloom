@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 
 	"github.com/AFK068/skilloom/history/internal/domain/messages"
 )
@@ -20,33 +21,17 @@ func (s *Store) CreateMessages(ctx context.Context, msgs []messages.Message) err
 		return nil
 	}
 
-	eventIDs := make([]uuid.UUID, len(msgs))
-	sessionIDs := make([]uuid.UUID, len(msgs))
-	roles := make([]string, len(msgs))
-	texts := make([]string, len(msgs))
-	metas := make([]json.RawMessage, len(msgs))
-	capturedAts := make([]time.Time, len(msgs))
-
-	for i, msg := range msgs {
-		eventIDs[i] = msg.EventID
-		sessionIDs[i] = msg.SessionID
-		roles[i] = msg.Role
-		texts[i] = msg.Text
-		if len(msg.Meta) > 0 {
-			metas[i] = msg.Meta
-		}
-		capturedAts[i] = msg.CapturedAt
-	}
-
 	_, err := s.DB.Exec(
 		ctx,
 		createMessagesQuery,
-		eventIDs,
-		sessionIDs,
-		roles,
-		texts,
-		metas,
-		capturedAts,
+		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.EventID }),
+		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.SessionID }),
+		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Role }),
+		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Text }),
+		lo.Map(msgs, func(m messages.Message, _ int) json.RawMessage {
+			return lo.Ternary(len(m.Meta) > 0, m.Meta, json.RawMessage(nil))
+		}),
+		lo.Map(msgs, func(m messages.Message, _ int) time.Time { return m.CapturedAt }),
 	)
 	if err != nil {
 		return fmt.Errorf("create messages: %w", err)
