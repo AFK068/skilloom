@@ -6,8 +6,10 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/AFK068/skilloom/history/internal/config"
+	natscons "github.com/AFK068/skilloom/history/internal/consumer/nats"
 	"github.com/AFK068/skilloom/history/internal/migrator"
 	"github.com/AFK068/skilloom/history/internal/natsclient"
+	"github.com/AFK068/skilloom/history/internal/services/messages"
 	historystore "github.com/AFK068/skilloom/history/internal/store/history"
 	"github.com/AFK068/skilloom/history/internal/store/postgres"
 )
@@ -23,5 +25,7 @@ func main() {
 		migrator.Module,
 		natsclient.Module,
 		historystore.Module,
+		messages.Module,
+		natscons.Module,
 	).Run()
 }
