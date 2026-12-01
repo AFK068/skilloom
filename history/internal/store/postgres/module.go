@@ -12,6 +12,7 @@ var Module = fx.Module(
 	fx.Provide(
 		New,
 		func(c *Client) store.DB { return c },
+		func(c *Client) store.TxManager { return c },
 	),
 	fx.Invoke(
 		func(*Client) {},
