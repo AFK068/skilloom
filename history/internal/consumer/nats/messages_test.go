@@ -99,6 +99,21 @@ func TestHandleBatch(t *testing.T) {
 		c.HandleBatch(t.Context(), []jetstream.Msg{bad, good})
 	})
 
+	t.Run("invalid payload", func(t *testing.T) {
+		t.Parallel()
+
+		// ARRANGE
+		ctrl := gomock.NewController(t)
+		invalid := mock.NewMockMsg(ctrl)
+		invalid.EXPECT().Data().Return([]byte("{}"))
+		invalid.EXPECT().Term().Return(nil)
+		svc := mock.NewMockMessagesService(ctrl)
+		c := natscons.New(natscons.Deps{Messages: svc, Log: zap.NewNop()})
+
+		// ACT
+		c.HandleBatch(t.Context(), []jetstream.Msg{invalid})
+	})
+
 	t.Run("save error", func(t *testing.T) {
 		t.Parallel()
 

@@ -58,8 +58,17 @@ func (c *Consumer) HandleBatch(ctx context.Context, rawMsgs []jetstream.Msg) {
 			continue
 		}
 
+		item := payload.toDomain()
+		if err := item.Validate(); err != nil {
+			c.log.Warn("invalid message", zap.Error(err))
+			if err := raw.Term(); err != nil {
+				c.log.Warn("term message failed", zap.Error(err))
+			}
+			continue
+		}
+
 		validMsgs = append(validMsgs, raw)
-		incoming = append(incoming, payload.toDomain())
+		incoming = append(incoming, item)
 	}
 
 	if len(incoming) == 0 {
