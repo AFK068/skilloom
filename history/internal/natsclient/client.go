@@ -33,7 +33,6 @@ type Deps struct {
 }
 
 type Client struct {
-	Deps
 	Conn *nats.Conn
 	JS   JetStream
 	log  *zap.Logger
@@ -41,8 +40,7 @@ type Client struct {
 
 func New(d Deps) (*Client, error) {
 	c := &Client{
-		Deps: d,
-		log:  d.Log.Named("nats"),
+		log: d.Log.Named("nats"),
 	}
 
 	conn, err := nats.Connect(d.Cfg.NATS.URL, c.options()...)

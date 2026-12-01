@@ -17,7 +17,7 @@ func (p *Publisher) PublishMessage(ctx context.Context, pr principal.Principal, 
 		return fmt.Errorf("marshal message %s: %w", msg.EventID, err)
 	}
 
-	if err := p.Client.Publish(ctx, messagesSubject, msg.EventID.String(), data); err != nil {
+	if err := p.deps.Client.Publish(ctx, messagesSubject, msg.EventID.String(), data); err != nil {
 		return fmt.Errorf("publish message %s: %w", msg.EventID, err)
 	}
 

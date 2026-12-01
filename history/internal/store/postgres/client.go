@@ -20,8 +20,6 @@ type Deps struct {
 }
 
 type Client struct {
-	Deps
-
 	Pool *pgxpool.Pool
 	log  *zap.Logger
 }
@@ -38,7 +36,6 @@ func New(d Deps) (*Client, error) {
 	}
 
 	c := &Client{
-		Deps: d,
 		Pool: pool,
 		log:  d.Log.Named("postgres"),
 	}

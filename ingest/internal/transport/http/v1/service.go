@@ -25,14 +25,14 @@ type MessagesDeps struct {
 }
 
 type MessagesHandler struct {
-	MessagesDeps
-	log *zap.Logger
+	deps MessagesDeps
+	log  *zap.Logger
 }
 
 func NewMessagesHandler(d MessagesDeps) *MessagesHandler {
 	return &MessagesHandler{
-		MessagesDeps: d,
-		log:          d.Log.Named("messages"),
+		deps: d,
+		log:  d.Log.Named("messages"),
 	}
 }
 

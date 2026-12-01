@@ -15,13 +15,13 @@ type Deps struct {
 }
 
 type Store struct {
-	Deps
-	log *zap.Logger
+	deps Deps
+	log  *zap.Logger
 }
 
 func New(d Deps) *Store {
 	return &Store{
-		Deps: d,
+		deps: d,
 		log:  d.Log.Named("history store"),
 	}
 }

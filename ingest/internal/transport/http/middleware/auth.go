@@ -31,14 +31,14 @@ type AuthDeps struct {
 }
 
 type Auth struct {
-	AuthDeps
-	log *zap.Logger
+	deps AuthDeps
+	log  *zap.Logger
 }
 
 func NewAuth(d AuthDeps) *Auth {
 	return &Auth{
-		AuthDeps: d,
-		log:      d.Log.Named("auth middleware"),
+		deps: d,
+		log:  d.Log.Named("auth middleware"),
 	}
 }
 
@@ -49,7 +49,7 @@ func (a *Auth) Handle(c *gin.Context) {
 		return
 	}
 
-	p, err := a.Auth.Authenticate(c.Request.Context(), token)
+	p, err := a.deps.Auth.Authenticate(c.Request.Context(), token)
 	switch {
 	case errors.Is(err, auth.ErrUnauthorized):
 		respond.Error(c, http.StatusUnauthorized, "invalid token")

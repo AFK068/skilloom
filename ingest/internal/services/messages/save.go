@@ -23,7 +23,7 @@ func (s *Service) SaveMessages(ctx context.Context, p principal.Principal, msgs 
 	}
 
 	for _, msg := range msgs {
-		if err := s.Publisher.PublishMessage(ctx, p, msg); err != nil {
+		if err := s.deps.Publisher.PublishMessage(ctx, p, msg); err != nil {
 			return fmt.Errorf("save message %s: %w", msg.EventID, err)
 		}
 	}

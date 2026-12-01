@@ -32,7 +32,7 @@ type Deps struct {
 }
 
 type Consumer struct {
-	Deps
+	deps   Deps
 	log    *zap.Logger
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
@@ -40,7 +40,7 @@ type Consumer struct {
 
 func New(d Deps) *Consumer {
 	return &Consumer{
-		Deps: d,
+		deps: d,
 		log:  d.Log.Named("nats consumer"),
 	}
 }
@@ -53,7 +53,7 @@ func (c *Consumer) Start(lc fx.Lifecycle) {
 }
 
 func (c *Consumer) onStart(ctx context.Context) error {
-	consumer, err := c.Client.EnsureConsumer(ctx, jetstream.ConsumerConfig{
+	consumer, err := c.deps.Client.EnsureConsumer(ctx, jetstream.ConsumerConfig{
 		Durable:       consumerDurable,
 		FilterSubject: messagesSubject,
 		AckPolicy:     jetstream.AckExplicitPolicy,

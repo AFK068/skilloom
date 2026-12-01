@@ -75,7 +75,7 @@ func (c *Consumer) HandleBatch(ctx context.Context, rawMsgs []jetstream.Msg) {
 		return
 	}
 
-	if err := c.Messages.SaveMessages(ctx, incoming); err != nil {
+	if err := c.deps.Messages.SaveMessages(ctx, incoming); err != nil {
 		c.log.Error("save messages failed", zap.Error(err), zap.Int("count", len(incoming)))
 		c.reply(validMsgs, jetstream.Msg.Nak, "nak")
 		return

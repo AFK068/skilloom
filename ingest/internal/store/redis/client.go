@@ -28,9 +28,9 @@ type Deps struct {
 }
 
 type Client struct {
-	Deps
-	RDB RDB
-	log *zap.Logger
+	RDB  RDB
+	deps Deps
+	log  *zap.Logger
 }
 
 func New(d Deps) *Client {
@@ -41,8 +41,8 @@ func New(d Deps) *Client {
 	})
 
 	c := &Client{
-		Deps: d,
 		RDB:  rdb,
+		deps: d,
 		log:  d.Log.Named("redis"),
 	}
 
@@ -56,10 +56,10 @@ func New(d Deps) *Client {
 
 func (c *Client) ping(ctx context.Context) error {
 	if err := c.RDB.Ping(ctx).Err(); err != nil {
-		return fmt.Errorf("ping redis %q: %w", c.Cfg.Redis.Addr, err)
+		return fmt.Errorf("ping redis %q: %w", c.deps.Cfg.Redis.Addr, err)
 	}
 
-	c.log.Info("connected", zap.String("addr", c.Cfg.Redis.Addr))
+	c.log.Info("connected", zap.String("addr", c.deps.Cfg.Redis.Addr))
 	return nil
 }
 

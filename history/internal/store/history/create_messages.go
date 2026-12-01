@@ -21,7 +21,7 @@ func (s *Store) CreateMessages(ctx context.Context, msgs []messages.Message) err
 		return nil
 	}
 
-	_, err := s.DB.Exec(
+	_, err := s.deps.DB.Exec(
 		ctx,
 		createMessagesQuery,
 		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.EventID }),

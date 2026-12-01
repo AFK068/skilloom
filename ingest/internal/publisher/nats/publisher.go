@@ -21,13 +21,13 @@ type Deps struct {
 }
 
 type Publisher struct {
-	Deps
-	log *zap.Logger
+	deps Deps
+	log  *zap.Logger
 }
 
 func New(d Deps) *Publisher {
 	return &Publisher{
-		Deps: d,
+		deps: d,
 		log:  d.Log.Named("nats publisher"),
 	}
 }

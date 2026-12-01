@@ -28,7 +28,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (principal.Pri
 		return principal.Principal{}, ErrUnauthorized
 	}
 
-	raw, err := s.Redis.Get(ctx, tokenKeyPrefix+hashToken(token))
+	raw, err := s.deps.Redis.Get(ctx, tokenKeyPrefix+hashToken(token))
 	if err != nil {
 		if errors.Is(err, redis.ErrNotFound) {
 			return principal.Principal{}, ErrUnauthorized

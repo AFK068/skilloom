@@ -24,13 +24,13 @@ type Deps struct {
 }
 
 type Service struct {
-	Deps
-	log *zap.Logger
+	deps Deps
+	log  *zap.Logger
 }
 
 func New(d Deps) *Service {
 	return &Service{
-		Deps: d,
+		deps: d,
 		log:  d.Log.Named("messages service"),
 	}
 }

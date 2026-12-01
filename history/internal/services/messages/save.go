@@ -35,8 +35,8 @@ func (s *Service) SaveMessages(ctx context.Context, incoming []domain.Incoming) 
 		return item.Session
 	})
 
-	return s.Tx.WithinTx(ctx, func(ctx context.Context) error {
-		saved, err := s.Store.CreateSessions(ctx, sessions)
+	return s.deps.Tx.WithinTx(ctx, func(ctx context.Context) error {
+		saved, err := s.deps.Store.CreateSessions(ctx, sessions)
 		if err != nil {
 			return fmt.Errorf("create sessions: %w", err)
 		}
@@ -56,7 +56,7 @@ func (s *Service) SaveMessages(ctx context.Context, incoming []domain.Incoming) 
 			msgs[i] = msg
 		}
 
-		if err := s.Store.CreateMessages(ctx, msgs); err != nil {
+		if err := s.deps.Store.CreateMessages(ctx, msgs); err != nil {
 			return fmt.Errorf("create messages: %w", err)
 		}
 

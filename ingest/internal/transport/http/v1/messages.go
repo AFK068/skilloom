@@ -26,7 +26,7 @@ func (h *MessagesHandler) create(c *gin.Context) {
 		return
 	}
 
-	err := h.Messages.SaveMessages(c.Request.Context(), p, []message.Message{req.toDomain()})
+	err := h.deps.Messages.SaveMessages(c.Request.Context(), p, []message.Message{req.toDomain()})
 	switch {
 	case errors.Is(err, messages.ErrInvalidMessage):
 		respond.Error(c, http.StatusBadRequest, "invalid message")

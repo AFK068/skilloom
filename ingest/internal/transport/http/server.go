@@ -31,14 +31,14 @@ type Deps struct {
 }
 
 type Server struct {
-	Deps
-	srv *http.Server
-	log *zap.Logger
+	deps Deps
+	srv  *http.Server
+	log  *zap.Logger
 }
 
 func New(d Deps) *Server {
 	s := &Server{
-		Deps: d,
+		deps: d,
 		log:  d.Log.Named("http"),
 	}
 	s.srv = &http.Server{
@@ -61,8 +61,8 @@ func (s *Server) newRouter() *gin.Engine {
 
 func (s *Server) registerV1(router *gin.Engine) {
 	v1 := router.Group("/v1")
-	v1.Use(s.Auth.Handle)
-	for _, r := range s.Routes {
+	v1.Use(s.deps.Auth.Handle)
+	for _, r := range s.deps.Routes {
 		r.Register(v1)
 	}
 }

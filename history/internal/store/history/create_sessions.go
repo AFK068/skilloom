@@ -21,7 +21,7 @@ func (s *Store) CreateSessions(ctx context.Context, sessions []messages.Session)
 		return nil, nil
 	}
 
-	rows, err := s.DB.Query(
+	rows, err := s.deps.DB.Query(
 		ctx,
 		createSessionsQuery,
 		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.SpaceID }),
