@@ -1,5 +1,5 @@
 -- +goose Up
-CREATE TABLE evolution.sessions (
+CREATE TABLE sessions (
     id                  uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     space_id            uuid        NOT NULL,
     user_id             uuid        NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE evolution.sessions (
 );
 
 CREATE INDEX idx_sessions_space_last_message
-    ON evolution.sessions (space_id, last_message_at DESC);
+    ON sessions (space_id, last_message_at DESC);
 
 -- +goose Down
-DROP TABLE IF EXISTS evolution.sessions;
+DROP TABLE IF EXISTS sessions;

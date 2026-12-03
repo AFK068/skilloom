@@ -41,7 +41,7 @@ func (s *StoreSuite) TearDownSuite() {
 }
 
 func (s *StoreSuite) SetupSubTest() {
-	s.Require().NoError(s.pg.Truncate(s.T().Context(), "evolution.messages", "evolution.sessions"))
+	s.Require().NoError(s.pg.Truncate(s.T().Context(), "messages", "sessions"))
 }
 
 func (s *StoreSuite) messages() []messages.Message {
@@ -50,7 +50,7 @@ func (s *StoreSuite) messages() []messages.Message {
 	rows, err := s.pg.Client.Query(
 		s.T().Context(),
 		`SELECT event_id, session_id, role, text, meta, captured_at
-		 FROM evolution.messages
+		 FROM messages
 		 ORDER BY captured_at, event_id`,
 	)
 	s.Require().NoError(err)

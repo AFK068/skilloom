@@ -1,4 +1,4 @@
-INSERT INTO evolution.messages (
+INSERT INTO messages (
     event_id,
     session_id,
     role,

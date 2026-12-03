@@ -1,4 +1,4 @@
-INSERT INTO evolution.sessions (
+INSERT INTO sessions (
     space_id,
     user_id,
     harness,
@@ -25,6 +25,6 @@ GROUP BY space_id, user_id, harness, external_session_id
 ORDER BY space_id, user_id, harness, external_session_id
 ON CONFLICT (space_id, user_id, harness, external_session_id)
 DO UPDATE SET
-    first_message_at = LEAST(evolution.sessions.first_message_at, EXCLUDED.first_message_at),
-    last_message_at  = GREATEST(evolution.sessions.last_message_at, EXCLUDED.last_message_at)
+    first_message_at = LEAST(sessions.first_message_at, EXCLUDED.first_message_at),
+    last_message_at  = GREATEST(sessions.last_message_at, EXCLUDED.last_message_at)
 RETURNING id, space_id, user_id, harness, external_session_id, first_message_at, last_message_at, created_at;

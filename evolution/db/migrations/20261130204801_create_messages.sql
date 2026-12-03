@@ -1,5 +1,5 @@
 -- +goose Up
-CREATE TABLE evolution.messages (
+CREATE TABLE messages (
     event_id    uuid        PRIMARY KEY,
     session_id  uuid        NOT NULL,
     role        text        NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE evolution.messages (
 );
 
 CREATE INDEX idx_messages_session_order
-    ON evolution.messages (session_id, captured_at, created_at);
+    ON messages (session_id, captured_at, created_at);
 
 -- +goose Down
-DROP TABLE IF EXISTS evolution.messages;
+DROP TABLE IF EXISTS messages;
