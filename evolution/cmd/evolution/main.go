@@ -5,6 +5,7 @@ import (
 	"go.uber.org/fx/fxevent"
 	"go.uber.org/zap"
 
+	"github.com/AFK068/skilloom/evolution/internal/clients/ai"
 	"github.com/AFK068/skilloom/evolution/internal/config"
 	natscons "github.com/AFK068/skilloom/evolution/internal/consumer/nats"
 	"github.com/AFK068/skilloom/evolution/internal/migrator"
@@ -25,6 +26,7 @@ func appOptions() []fx.Option {
 			return &fxevent.ZapLogger{Logger: l}
 		}),
 		config.Module,
+		ai.Module,
 		postgres.Module,
 		migrator.Module,
 		natsclient.Module,
