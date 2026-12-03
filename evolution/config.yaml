@@ -3,3 +3,22 @@ postgres:
 
 nats:
   url: "nats://127.0.0.1:4222"
+
+ai:
+  llm:
+    base_url: ""
+    api_key: ""
+    model: ""
+    json_mode: "auto"
+    timeout: 60s
+  embedder:
+    base_url: ""
+    api_key: ""
+    model: ""
+    dimensions: 0
+    timeout: 30s
+  reranker:
+    base_url: ""
+    api_key: ""
+    model: ""
+    timeout: 15s
