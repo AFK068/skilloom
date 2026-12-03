@@ -1,0 +1,35 @@
+package main
+
+import (
+	"go.uber.org/fx"
+	"go.uber.org/fx/fxevent"
+	"go.uber.org/zap"
+
+	"github.com/AFK068/skilloom/evolution/internal/config"
+	natscons "github.com/AFK068/skilloom/evolution/internal/consumer/nats"
+	"github.com/AFK068/skilloom/evolution/internal/migrator"
+	"github.com/AFK068/skilloom/evolution/internal/natsclient"
+	"github.com/AFK068/skilloom/evolution/internal/services/messages"
+	evolutionstore "github.com/AFK068/skilloom/evolution/internal/store/evolution"
+	"github.com/AFK068/skilloom/evolution/internal/store/postgres"
+)
+
+func main() {
+	fx.New(appOptions()...).Run()
+}
+
+func appOptions() []fx.Option {
+	return []fx.Option{
+		fx.Provide(func() (*zap.Logger, error) { return zap.NewProduction() }),
+		fx.WithLogger(func(l *zap.Logger) fxevent.Logger {
+			return &fxevent.ZapLogger{Logger: l}
+		}),
+		config.Module,
+		postgres.Module,
+		migrator.Module,
+		natsclient.Module,
+		evolutionstore.Module,
+		messages.Module,
+		natscons.Module,
+	}
+}

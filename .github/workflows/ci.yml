@@ -19,7 +19,7 @@ jobs:
         include:
           - service: ingest
             os: ubuntu-latest
-          - service: history
+          - service: evolution
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
