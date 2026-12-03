@@ -23,7 +23,7 @@ type Postgres struct {
 func StartPostgres(ctx context.Context) (*Postgres, error) {
 	ctr, err := tcpostgres.Run(
 		ctx,
-		"postgres:17-alpine",
+		"paradedb/paradedb:latest-pg17",
 		tcpostgres.WithDatabase("evolution"),
 		tcpostgres.WithUsername("postgres"),
 		tcpostgres.WithPassword("postgres"),
