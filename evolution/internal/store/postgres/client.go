@@ -11,6 +11,8 @@ import (
 	"github.com/AFK068/skilloom/evolution/internal/config"
 )
 
+const defaultMaxConns = 16
+
 type Deps struct {
 	fx.In
 
@@ -28,6 +30,9 @@ func New(d Deps) (*Client, error) {
 	cfg, err := pgxpool.ParseConfig(d.Cfg.Postgres.DSN)
 	if err != nil {
 		return nil, fmt.Errorf("parse postgres dsn: %w", err)
+	}
+	if cfg.MaxConns < defaultMaxConns {
+		cfg.MaxConns = defaultMaxConns
 	}
 
 	pool, err := pgxpool.NewWithConfig(context.Background(), cfg)
