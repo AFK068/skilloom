@@ -7,13 +7,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 
+	"github.com/AFK068/skilloom/evolution/internal/domain/harness"
 	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
 )
 
 type sessionKey struct {
 	spaceID           uuid.UUID
 	userID            uuid.UUID
-	harness           string
+	harness           harness.Harness
 	externalSessionID string
 }
 

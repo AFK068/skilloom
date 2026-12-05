@@ -1,7 +1,6 @@
 package natscons_test
 
 import (
-	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -15,7 +14,9 @@ import (
 
 	natscons "github.com/AFK068/skilloom/evolution/internal/consumer/nats"
 	"github.com/AFK068/skilloom/evolution/internal/consumer/nats/mock"
+	"github.com/AFK068/skilloom/evolution/internal/domain/harness"
 	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/role"
 )
 
 func TestHandleBatch(t *testing.T) {
@@ -30,23 +31,21 @@ func TestHandleBatch(t *testing.T) {
 		"session_id": "sess-1",
 		"role": "user",
 		"text": "hello",
-		"captured_at": "2026-11-30T12:00:00Z",
-		"meta": {"source":"cli"}
+		"captured_at": "2026-11-30T12:00:00Z"
 	}`)
 	want := messages.Incoming{
 		Session: messages.Session{
 			SpaceID:           uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 			UserID:            uuid.MustParse("11111111-1111-1111-1111-111111111111"),
-			Harness:           "claude",
+			Harness:           harness.Claude,
 			ExternalSessionID: "sess-1",
 			FirstMessageAt:    capturedAt,
 			LastMessageAt:     capturedAt,
 		},
 		Message: messages.Message{
 			EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
-			Role:       "user",
+			Role:       role.User,
 			Text:       "hello",
-			Meta:       json.RawMessage(`{"source":"cli"}`),
 			CapturedAt: capturedAt,
 		},
 	}

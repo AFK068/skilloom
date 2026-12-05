@@ -49,7 +49,7 @@ func (s *StoreSuite) messages() []messages.Message {
 
 	rows, err := s.pg.Client.Query(
 		s.T().Context(),
-		`SELECT event_id, session_id, role, text, meta, captured_at
+		`SELECT event_id, session_id, role, text, captured_at
 		 FROM messages
 		 ORDER BY captured_at, event_id`,
 	)
@@ -57,7 +57,7 @@ func (s *StoreSuite) messages() []messages.Message {
 
 	got, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (messages.Message, error) {
 		var m messages.Message
-		if err := row.Scan(&m.EventID, &m.SessionID, &m.Role, &m.Text, &m.Meta, &m.CapturedAt); err != nil {
+		if err := row.Scan(&m.EventID, &m.SessionID, &m.Role, &m.Text, &m.CapturedAt); err != nil {
 			return messages.Message{}, err
 		}
 		return m, nil

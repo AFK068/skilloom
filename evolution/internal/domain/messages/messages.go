@@ -1,21 +1,27 @@
 package messages
 
 import (
-	"encoding/json"
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
+
+	"github.com/AFK068/skilloom/evolution/internal/domain/role"
 )
 
 type Message struct {
-	EventID    uuid.UUID
-	SessionID  uuid.UUID
-	Role       string
-	Text       string
-	Meta       json.RawMessage
+	// Unique event ID created by collector (PK)
+	EventID uuid.UUID
+	// Internal session ID from Postgres (sessions.id)
+	SessionID uuid.UUID
+	// Who sent the message: user or assistant
+	Role role.Role
+	// Message text from user or assistant
+	Text string
+	// Timestamp when collector captured the message
 	CapturedAt time.Time
-	CreatedAt  time.Time
+	// Timestamp when Postgres saved the row
+	CreatedAt time.Time
 }
 
 func (m Message) Validate() error {
@@ -23,8 +29,7 @@ func (m Message) Validate() error {
 		&m,
 		validation.Field(
 			&m.EventID,
-			validation.Required,
-			validation.NotIn(uuid.Nil).ErrorObject(validation.ErrRequired),
+			validation.NotIn(uuid.Nil.String()).ErrorObject(validation.ErrRequired),
 		),
 		validation.Field(&m.Role, validation.Required),
 		validation.Field(&m.Text, validation.Required),

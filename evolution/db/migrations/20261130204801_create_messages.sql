@@ -4,7 +4,6 @@ CREATE TABLE messages (
     session_id  uuid        NOT NULL,
     role        text        NOT NULL,
     text        text        NOT NULL,
-    meta        jsonb,
     captured_at timestamptz NOT NULL,
     created_at  timestamptz NOT NULL DEFAULT now()
 );

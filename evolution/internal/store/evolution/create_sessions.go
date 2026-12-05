@@ -26,7 +26,7 @@ func (s *Store) CreateSessions(ctx context.Context, sessions []messages.Session)
 		createSessionsQuery,
 		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.SpaceID }),
 		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.UserID }),
-		lo.Map(sessions, func(s messages.Session, _ int) string { return s.Harness }),
+		lo.Map(sessions, func(s messages.Session, _ int) string { return s.Harness.String() }),
 		lo.Map(sessions, func(s messages.Session, _ int) string { return s.ExternalSessionID }),
 		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.FirstMessageAt }),
 		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.LastMessageAt }),

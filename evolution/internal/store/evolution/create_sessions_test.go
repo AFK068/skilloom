@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/AFK068/skilloom/evolution/internal/domain/harness"
 	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
 )
 
@@ -16,7 +17,7 @@ func (s *StoreSuite) TestCreateSessions() {
 	base := messages.Session{
 		SpaceID:           uuid.New(),
 		UserID:            uuid.New(),
-		Harness:           "claude",
+		Harness:           harness.Claude,
 		ExternalSessionID: "chat-1",
 		FirstMessageAt:    t2,
 		LastMessageAt:     t2,
@@ -38,7 +39,7 @@ func (s *StoreSuite) TestCreateSessions() {
 		dup.LastMessageAt = t3
 
 		second := base
-		second.Harness = "codex"
+		second.Harness = harness.Codex
 		second.ExternalSessionID = "chat-2"
 
 		// ACT

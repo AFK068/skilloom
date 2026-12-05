@@ -3,7 +3,6 @@ package evolution
 import (
 	"context"
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"time"
 
@@ -26,11 +25,8 @@ func (s *Store) CreateMessages(ctx context.Context, msgs []messages.Message) err
 		createMessagesQuery,
 		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.EventID }),
 		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.SessionID }),
-		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Role }),
+		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Role.String() }),
 		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Text }),
-		lo.Map(msgs, func(m messages.Message, _ int) json.RawMessage {
-			return lo.Ternary(len(m.Meta) > 0, m.Meta, json.RawMessage(nil))
-		}),
 		lo.Map(msgs, func(m messages.Message, _ int) time.Time { return m.CapturedAt }),
 	)
 	if err != nil {

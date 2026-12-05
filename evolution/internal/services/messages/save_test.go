@@ -11,7 +11,9 @@ import (
 	"go.uber.org/mock/gomock"
 	"go.uber.org/zap"
 
+	"github.com/AFK068/skilloom/evolution/internal/domain/harness"
 	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/role"
 	"github.com/AFK068/skilloom/evolution/internal/services/messages"
 	"github.com/AFK068/skilloom/evolution/internal/services/messages/mock"
 )
@@ -33,20 +35,20 @@ func TestSaveMessages(t *testing.T) {
 	sess := domain.Session{
 		SpaceID:           uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 		UserID:            uuid.MustParse("22222222-2222-2222-2222-222222222222"),
-		Harness:           "claude",
+		Harness:           harness.Claude,
 		ExternalSessionID: "chat-1",
 		FirstMessageAt:    t1,
 		LastMessageAt:     t1,
 	}
 	msg1 := domain.Message{
 		EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
-		Role:       "user",
+		Role:       role.User,
 		Text:       "hello",
 		CapturedAt: t1,
 	}
 	msg2 := domain.Message{
 		EventID:    uuid.MustParse("44444444-4444-4444-4444-444444444444"),
-		Role:       "assistant",
+		Role:       role.Assistant,
 		Text:       "hi",
 		CapturedAt: t1.Add(time.Second),
 	}

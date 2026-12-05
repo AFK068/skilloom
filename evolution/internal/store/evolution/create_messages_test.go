@@ -1,12 +1,12 @@
 package evolution_test
 
 import (
-	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
 
 	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/role"
 )
 
 func (s *StoreSuite) TestCreateMessages() {
@@ -29,17 +29,15 @@ func (s *StoreSuite) TestCreateMessages() {
 			{
 				EventID:    uuid.New(),
 				SessionID:  sessionID,
-				Role:       "user",
+				Role:       role.User,
 				Text:       "hello",
-				Meta:       json.RawMessage(`{"model": "claude"}`),
 				CapturedAt: t1,
 			},
 			{
 				EventID:    uuid.New(),
 				SessionID:  sessionID,
-				Role:       "assistant",
+				Role:       role.Assistant,
 				Text:       "world",
-				Meta:       json.RawMessage{},
 				CapturedAt: t2,
 			},
 		}
@@ -49,9 +47,7 @@ func (s *StoreSuite) TestCreateMessages() {
 
 		// ASSERT
 		s.Require().NoError(err)
-		want := append([]messages.Message(nil), input...)
-		want[1].Meta = nil
-		s.Equal(want, s.messages())
+		s.Equal(input, s.messages())
 	})
 
 	s.Run("skip duplicate event_id", func() {
@@ -59,7 +55,7 @@ func (s *StoreSuite) TestCreateMessages() {
 		first := messages.Message{
 			EventID:    uuid.New(),
 			SessionID:  sessionID,
-			Role:       "user",
+			Role:       role.User,
 			Text:       "original",
 			CapturedAt: t1,
 		}
@@ -70,7 +66,7 @@ func (s *StoreSuite) TestCreateMessages() {
 		second := messages.Message{
 			EventID:    uuid.New(),
 			SessionID:  sessionID,
-			Role:       "assistant",
+			Role:       role.Assistant,
 			Text:       "second",
 			CapturedAt: t2,
 		}
