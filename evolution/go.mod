@@ -2,6 +2,11 @@ module github.com/AFK068/skilloom/evolution
 
 go 1.26.0
 
+tool (
+	github.com/abice/go-enum
+	go.uber.org/mock/mockgen
+)
+
 require (
 	github.com/go-ozzo/ozzo-validation/v4 v4.5.0
 	github.com/google/uuid v1.6.0
@@ -113,9 +118,4 @@ require (
 	golang.org/x/tools/cmd/cover v0.1.0-deprecated // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	olympos.io/encoding/edn v0.0.0-20201019073823-d3554ca0b0a3 // indirect
-)
-
-tool (
-	github.com/abice/go-enum
-	go.uber.org/mock/mockgen
 )
