@@ -2,7 +2,6 @@ package natspub_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -35,7 +34,6 @@ func TestPublishMessage(t *testing.T) {
 		Role:       "user",
 		Text:       "hello world",
 		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
-		Meta:       json.RawMessage(`{"source":"cli"}`),
 	}
 
 	t.Run("ok", func(t *testing.T) {
@@ -54,8 +52,7 @@ func TestPublishMessage(t *testing.T) {
 					"session_id": "sess-1",
 					"role": "user",
 					"text": "hello world",
-					"captured_at": "2026-11-28T12:00:00Z",
-					"meta": {"source": "cli"}
+					"captured_at": "2026-11-28T12:00:00Z"
 				}`, string(data))
 			}).
 			Return(nil)
@@ -66,22 +63,6 @@ func TestPublishMessage(t *testing.T) {
 
 		// ASSERT
 		require.NoError(t, err)
-	})
-
-	t.Run("marshal error", func(t *testing.T) {
-		t.Parallel()
-
-		// ARRANGE
-		invalid := msg
-		invalid.Meta = json.RawMessage("{")
-		client := mock.NewMockClient(gomock.NewController(t))
-		pub := natspub.New(natspub.Deps{Client: client, Log: zap.NewNop()})
-
-		// ACT
-		err := pub.PublishMessage(t.Context(), p, invalid)
-
-		// ASSERT
-		require.Error(t, err)
 	})
 
 	t.Run("publish error", func(t *testing.T) {

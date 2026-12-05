@@ -1,7 +1,6 @@
 package v1_test
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -57,8 +56,7 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		"session_id": "sess-1",
 		"role": "user",
 		"text": "hello world",
-		"captured_at": "2026-11-28T12:00:00Z",
-		"meta": {"source": "cli"}
+		"captured_at": "2026-11-28T12:00:00Z"
 	}`
 	wantMsg := message.Message{
 		EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
@@ -67,7 +65,6 @@ func TestMessagesHandlerCreate(t *testing.T) {
 		Role:       "user",
 		Text:       "hello world",
 		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
-		Meta:       json.RawMessage(`{"source": "cli"}`),
 	}
 
 	t.Run("ok", func(t *testing.T) {

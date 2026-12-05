@@ -1,7 +1,6 @@
 package message_test
 
 import (
-	"encoding/json"
 	"testing"
 	"time"
 
@@ -21,28 +20,13 @@ func TestMessageValidate(t *testing.T) {
 		Role:       "user",
 		Text:       "hello world",
 		CapturedAt: time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC),
-		Meta:       json.RawMessage(`{"source":"cli"}`),
 	}
 
-	t.Run("valid full", func(t *testing.T) {
+	t.Run("valid", func(t *testing.T) {
 		t.Parallel()
 
 		// ACT
 		err := valid.Validate()
-
-		// ASSERT
-		require.NoError(t, err)
-	})
-
-	t.Run("valid without optional fields", func(t *testing.T) {
-		t.Parallel()
-
-		// ARRANGE
-		msg := valid
-		msg.Meta = nil
-
-		// ACT
-		err := msg.Validate()
 
 		// ASSERT
 		require.NoError(t, err)

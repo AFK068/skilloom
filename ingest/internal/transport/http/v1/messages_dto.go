@@ -1,7 +1,6 @@
 package v1
 
 import (
-	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -10,13 +9,12 @@ import (
 )
 
 type createMessageRequest struct {
-	EventID    uuid.UUID       `json:"event_id"    binding:"required"`
-	Harness    string          `json:"harness"     binding:"required"`
-	SessionID  string          `json:"session_id"  binding:"required"`
-	Role       string          `json:"role"        binding:"required"`
-	Text       string          `json:"text"        binding:"required"`
-	CapturedAt time.Time       `json:"captured_at" binding:"required"`
-	Meta       json.RawMessage `json:"meta"`
+	EventID    uuid.UUID `json:"event_id"    binding:"required"`
+	Harness    string    `json:"harness"     binding:"required"`
+	SessionID  string    `json:"session_id"  binding:"required"`
+	Role       string    `json:"role"        binding:"required"`
+	Text       string    `json:"text"        binding:"required"`
+	CapturedAt time.Time `json:"captured_at" binding:"required"`
 }
 
 func (r createMessageRequest) toDomain() message.Message {
@@ -27,6 +25,5 @@ func (r createMessageRequest) toDomain() message.Message {
 		Role:       r.Role,
 		Text:       r.Text,
 		CapturedAt: r.CapturedAt,
-		Meta:       r.Meta,
 	}
 }
