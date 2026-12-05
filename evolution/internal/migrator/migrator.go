@@ -10,6 +10,8 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
+	"github.com/riverqueue/river/riverdriver/riverpgxv5"
+	"github.com/riverqueue/river/rivermigrate"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
@@ -78,6 +80,20 @@ func (m *Migrator) Up(ctx context.Context) error {
 		return fmt.Errorf("apply migrations: %w", err)
 	}
 
-	m.log.Info("migrations applied", zap.Int("count", len(results)))
+	riverMigrator, err := rivermigrate.New(riverpgxv5.New(m.pool), nil)
+	if err != nil {
+		return fmt.Errorf("init river migrator: %w", err)
+	}
+
+	riverResults, err := riverMigrator.Migrate(ctx, rivermigrate.DirectionUp, nil)
+	if err != nil {
+		return fmt.Errorf("apply river migrations: %w", err)
+	}
+
+	m.log.Info(
+		"migrations applied",
+		zap.Int("count", len(results)),
+		zap.Int("river_count", len(riverResults.Versions)),
+	)
 	return nil
 }
