@@ -28,8 +28,6 @@ func (p messagePayload) toDomain() messages.Incoming {
 			UserID:            p.UserID,
 			Harness:           harness.Harness(p.Harness),
 			ExternalSessionID: p.SessionID,
-			FirstMessageAt:    p.CapturedAt,
-			LastMessageAt:     p.CapturedAt,
 		},
 		Message: messages.Message{
 			EventID:    p.EventID,

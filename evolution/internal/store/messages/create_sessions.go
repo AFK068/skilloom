@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -28,8 +27,6 @@ func (s *Store) CreateSessions(ctx context.Context, sessions []messages.Session)
 		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.UserID }),
 		lo.Map(sessions, func(s messages.Session, _ int) string { return s.Harness.String() }),
 		lo.Map(sessions, func(s messages.Session, _ int) string { return s.ExternalSessionID }),
-		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.FirstMessageAt }),
-		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.LastMessageAt }),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create sessions: %w", err)
@@ -43,8 +40,7 @@ func (s *Store) CreateSessions(ctx context.Context, sessions []messages.Session)
 			&session.UserID,
 			&session.Harness,
 			&session.ExternalSessionID,
-			&session.FirstMessageAt,
-			&session.LastMessageAt,
+			&session.LastIngestedAt,
 			&session.CreatedAt,
 		)
 		return session, err

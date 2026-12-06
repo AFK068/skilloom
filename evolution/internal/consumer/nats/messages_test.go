@@ -39,8 +39,6 @@ func TestHandleBatch(t *testing.T) {
 			UserID:            uuid.MustParse("11111111-1111-1111-1111-111111111111"),
 			Harness:           harness.Claude,
 			ExternalSessionID: "sess-1",
-			FirstMessageAt:    capturedAt,
-			LastMessageAt:     capturedAt,
 		},
 		Message: messages.Message{
 			EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),

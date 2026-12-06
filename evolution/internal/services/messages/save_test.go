@@ -37,8 +37,6 @@ func TestSaveMessages(t *testing.T) {
 		UserID:            uuid.MustParse("22222222-2222-2222-2222-222222222222"),
 		Harness:           harness.Claude,
 		ExternalSessionID: "chat-1",
-		FirstMessageAt:    t1,
-		LastMessageAt:     t1,
 	}
 	msg1 := domain.Message{
 		EventID:    uuid.MustParse("33333333-3333-3333-3333-333333333333"),
