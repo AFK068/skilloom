@@ -8,15 +8,15 @@ import (
 	"github.com/stretchr/testify/suite"
 	"go.uber.org/zap"
 
-	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
-	"github.com/AFK068/skilloom/evolution/internal/store/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	messagesstore "github.com/AFK068/skilloom/evolution/internal/store/messages"
 	"github.com/AFK068/skilloom/evolution/internal/testcontainer"
 )
 
 type StoreSuite struct {
 	suite.Suite
 	pg    *testcontainer.Postgres
-	store *messages.Store
+	store *messagesstore.Store
 }
 
 func TestStoreSuite(t *testing.T) {
@@ -28,7 +28,7 @@ func (s *StoreSuite) SetupSuite() {
 	s.Require().NoError(err)
 
 	s.pg = pg
-	s.store = messages.New(messages.Deps{
+	s.store = messagesstore.New(messagesstore.Deps{
 		DB:  pg.Client,
 		Log: zap.NewNop(),
 	})
@@ -44,7 +44,7 @@ func (s *StoreSuite) SetupSubTest() {
 	s.Require().NoError(s.pg.Truncate(s.T().Context(), "messages", "sessions"))
 }
 
-func (s *StoreSuite) messages() []domain.Message {
+func (s *StoreSuite) messages() []messages.Message {
 	s.T().Helper()
 
 	rows, err := s.pg.Client.Query(
@@ -55,10 +55,10 @@ func (s *StoreSuite) messages() []domain.Message {
 	)
 	s.Require().NoError(err)
 
-	got, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Message, error) {
-		var m domain.Message
+	got, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (messages.Message, error) {
+		var m messages.Message
 		if err := row.Scan(&m.EventID, &m.SessionID, &m.Role, &m.Text, &m.CapturedAt); err != nil {
-			return domain.Message{}, err
+			return messages.Message{}, err
 		}
 		return m, nil
 	})

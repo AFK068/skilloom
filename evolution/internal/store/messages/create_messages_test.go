@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
 	"github.com/AFK068/skilloom/evolution/internal/domain/role"
 )
 
@@ -25,7 +25,7 @@ func (s *StoreSuite) TestCreateMessages() {
 
 	s.Run("insert batch", func() {
 		// ARRANGE
-		input := []domain.Message{
+		input := []messages.Message{
 			{
 				EventID:    uuid.New(),
 				SessionID:  sessionID,
@@ -52,7 +52,7 @@ func (s *StoreSuite) TestCreateMessages() {
 
 	s.Run("skip duplicate event_id", func() {
 		// ARRANGE
-		first := domain.Message{
+		first := messages.Message{
 			EventID:    uuid.New(),
 			SessionID:  sessionID,
 			Role:       role.User,
@@ -63,7 +63,7 @@ func (s *StoreSuite) TestCreateMessages() {
 		dup.Text = "modified"
 		dup.CapturedAt = t2
 
-		second := domain.Message{
+		second := messages.Message{
 			EventID:    uuid.New(),
 			SessionID:  sessionID,
 			Role:       role.Assistant,
@@ -71,13 +71,13 @@ func (s *StoreSuite) TestCreateMessages() {
 			CapturedAt: t2,
 		}
 
-		s.Require().NoError(s.store.CreateMessages(s.T().Context(), []domain.Message{first}))
+		s.Require().NoError(s.store.CreateMessages(s.T().Context(), []messages.Message{first}))
 
 		// ACT
-		err := s.store.CreateMessages(s.T().Context(), []domain.Message{dup, second})
+		err := s.store.CreateMessages(s.T().Context(), []messages.Message{dup, second})
 
 		// ASSERT
 		s.Require().NoError(err)
-		s.Equal([]domain.Message{first, second}, s.messages())
+		s.Equal([]messages.Message{first, second}, s.messages())
 	})
 }

@@ -10,13 +10,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/samber/lo"
 
-	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
 )
 
 //go:embed query/create_sessions.sql
 var createSessionsQuery string
 
-func (s *Store) CreateSessions(ctx context.Context, sessions []domain.Session) ([]domain.Session, error) {
+func (s *Store) CreateSessions(ctx context.Context, sessions []messages.Session) ([]messages.Session, error) {
 	if len(sessions) == 0 {
 		return nil, nil
 	}
@@ -24,19 +24,19 @@ func (s *Store) CreateSessions(ctx context.Context, sessions []domain.Session) (
 	rows, err := s.deps.DB.Query(
 		ctx,
 		createSessionsQuery,
-		lo.Map(sessions, func(s domain.Session, _ int) uuid.UUID { return s.SpaceID }),
-		lo.Map(sessions, func(s domain.Session, _ int) uuid.UUID { return s.UserID }),
-		lo.Map(sessions, func(s domain.Session, _ int) string { return s.Harness.String() }),
-		lo.Map(sessions, func(s domain.Session, _ int) string { return s.ExternalSessionID }),
-		lo.Map(sessions, func(s domain.Session, _ int) time.Time { return s.FirstMessageAt }),
-		lo.Map(sessions, func(s domain.Session, _ int) time.Time { return s.LastMessageAt }),
+		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.SpaceID }),
+		lo.Map(sessions, func(s messages.Session, _ int) uuid.UUID { return s.UserID }),
+		lo.Map(sessions, func(s messages.Session, _ int) string { return s.Harness.String() }),
+		lo.Map(sessions, func(s messages.Session, _ int) string { return s.ExternalSessionID }),
+		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.FirstMessageAt }),
+		lo.Map(sessions, func(s messages.Session, _ int) time.Time { return s.LastMessageAt }),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create sessions: %w", err)
 	}
 
-	result, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (domain.Session, error) {
-		var session domain.Session
+	result, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (messages.Session, error) {
+		var session messages.Session
 		err := row.Scan(
 			&session.ID,
 			&session.SpaceID,

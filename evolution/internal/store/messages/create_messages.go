@@ -9,13 +9,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 
-	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
 )
 
 //go:embed query/create_messages.sql
 var createMessagesQuery string
 
-func (s *Store) CreateMessages(ctx context.Context, msgs []domain.Message) error {
+func (s *Store) CreateMessages(ctx context.Context, msgs []messages.Message) error {
 	if len(msgs) == 0 {
 		return nil
 	}
@@ -23,11 +23,11 @@ func (s *Store) CreateMessages(ctx context.Context, msgs []domain.Message) error
 	_, err := s.deps.DB.Exec(
 		ctx,
 		createMessagesQuery,
-		lo.Map(msgs, func(m domain.Message, _ int) uuid.UUID { return m.EventID }),
-		lo.Map(msgs, func(m domain.Message, _ int) uuid.UUID { return m.SessionID }),
-		lo.Map(msgs, func(m domain.Message, _ int) string { return m.Role.String() }),
-		lo.Map(msgs, func(m domain.Message, _ int) string { return m.Text }),
-		lo.Map(msgs, func(m domain.Message, _ int) time.Time { return m.CapturedAt }),
+		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.EventID }),
+		lo.Map(msgs, func(m messages.Message, _ int) uuid.UUID { return m.SessionID }),
+		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Role.String() }),
+		lo.Map(msgs, func(m messages.Message, _ int) string { return m.Text }),
+		lo.Map(msgs, func(m messages.Message, _ int) time.Time { return m.CapturedAt }),
 	)
 	if err != nil {
 		return fmt.Errorf("create messages: %w", err)
