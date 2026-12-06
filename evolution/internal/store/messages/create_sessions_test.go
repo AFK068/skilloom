@@ -1,4 +1,4 @@
-package evolution_test
+package messages_test
 
 import (
 	"time"
@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/AFK068/skilloom/evolution/internal/domain/harness"
-	"github.com/AFK068/skilloom/evolution/internal/domain/messages"
+	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
 )
 
 func (s *StoreSuite) TestCreateSessions() {
@@ -14,7 +14,7 @@ func (s *StoreSuite) TestCreateSessions() {
 	t2 := t1.Add(time.Hour)
 	t3 := t2.Add(time.Hour)
 
-	base := messages.Session{
+	base := domain.Session{
 		SpaceID:           uuid.New(),
 		UserID:            uuid.New(),
 		Harness:           harness.Claude,
@@ -43,7 +43,7 @@ func (s *StoreSuite) TestCreateSessions() {
 		second.ExternalSessionID = "chat-2"
 
 		// ACT
-		got, err := s.store.CreateSessions(s.T().Context(), []messages.Session{base, dup, second})
+		got, err := s.store.CreateSessions(s.T().Context(), []domain.Session{base, dup, second})
 
 		// ASSERT
 		s.Require().NoError(err)
@@ -52,12 +52,12 @@ func (s *StoreSuite) TestCreateSessions() {
 
 		dup.ID, dup.CreatedAt = got[0].ID, got[0].CreatedAt
 		second.ID, second.CreatedAt = got[1].ID, got[1].CreatedAt
-		s.Equal([]messages.Session{dup, second}, got)
+		s.Equal([]domain.Session{dup, second}, got)
 	})
 
 	s.Run("upsert updates timestamps and preserves id", func() {
 		// ARRANGE
-		first, err := s.store.CreateSessions(s.T().Context(), []messages.Session{base})
+		first, err := s.store.CreateSessions(s.T().Context(), []domain.Session{base})
 		s.Require().NoError(err)
 		s.Require().Len(first, 1)
 
@@ -66,12 +66,12 @@ func (s *StoreSuite) TestCreateSessions() {
 		update.LastMessageAt = t3
 
 		// ACT
-		got, err := s.store.CreateSessions(s.T().Context(), []messages.Session{update})
+		got, err := s.store.CreateSessions(s.T().Context(), []domain.Session{update})
 
 		// ASSERT
 		s.Require().NoError(err)
 		want := update
 		want.ID, want.CreatedAt = first[0].ID, first[0].CreatedAt
-		s.Equal([]messages.Session{want}, got)
+		s.Equal([]domain.Session{want}, got)
 	})
 }

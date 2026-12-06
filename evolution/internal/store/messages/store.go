@@ -1,4 +1,4 @@
-package evolution
+package messages
 
 import (
 	"go.uber.org/fx"
@@ -22,6 +22,6 @@ type Store struct {
 func New(d Deps) *Store {
 	return &Store{
 		deps: d,
-		log:  d.Log.Named("evolution store"),
+		log:  d.Log.Named("messages store"),
 	}
 }

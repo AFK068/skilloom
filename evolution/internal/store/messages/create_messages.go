@@ -1,0 +1,37 @@
+package messages
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/samber/lo"
+
+	domain "github.com/AFK068/skilloom/evolution/internal/domain/messages"
+)
+
+//go:embed query/create_messages.sql
+var createMessagesQuery string
+
+func (s *Store) CreateMessages(ctx context.Context, msgs []domain.Message) error {
+	if len(msgs) == 0 {
+		return nil
+	}
+
+	_, err := s.deps.DB.Exec(
+		ctx,
+		createMessagesQuery,
+		lo.Map(msgs, func(m domain.Message, _ int) uuid.UUID { return m.EventID }),
+		lo.Map(msgs, func(m domain.Message, _ int) uuid.UUID { return m.SessionID }),
+		lo.Map(msgs, func(m domain.Message, _ int) string { return m.Role.String() }),
+		lo.Map(msgs, func(m domain.Message, _ int) string { return m.Text }),
+		lo.Map(msgs, func(m domain.Message, _ int) time.Time { return m.CapturedAt }),
+	)
+	if err != nil {
+		return fmt.Errorf("create messages: %w", err)
+	}
+
+	return nil
+}

@@ -1,9 +1,9 @@
-package evolution
+package messages
 
 import "go.uber.org/fx"
 
 var Module = fx.Module(
-	"evolution-store",
+	"messages-store",
 
 	fx.Provide(
 		New,

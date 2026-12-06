@@ -4,14 +4,14 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/AFK068/skilloom/evolution/internal/store"
-	evolutionstore "github.com/AFK068/skilloom/evolution/internal/store/evolution"
+	messagesstore "github.com/AFK068/skilloom/evolution/internal/store/messages"
 )
 
 var Module = fx.Module(
 	"messages",
 
 	fx.Provide(
-		func(s *evolutionstore.Store) Store { return s },
+		func(s *messagesstore.Store) Store { return s },
 		func(tx store.TxManager) TxManager { return tx },
 		New,
 	),

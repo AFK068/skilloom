@@ -13,7 +13,7 @@ import (
 	"github.com/AFK068/skilloom/evolution/internal/natsclient"
 	"github.com/AFK068/skilloom/evolution/internal/riverclient"
 	"github.com/AFK068/skilloom/evolution/internal/services/messages"
-	evolutionstore "github.com/AFK068/skilloom/evolution/internal/store/evolution"
+	messagesstore "github.com/AFK068/skilloom/evolution/internal/store/messages"
 	"github.com/AFK068/skilloom/evolution/internal/store/postgres"
 )
 
@@ -34,7 +34,7 @@ func appOptions() []fx.Option {
 		jobs.Module,
 		riverclient.Module,
 		natsclient.Module,
-		evolutionstore.Module,
+		messagesstore.Module,
 		messages.Module,
 		natscons.Module,
 	}
