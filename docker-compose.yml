@@ -21,6 +21,7 @@ services:
     environment:
       POSTGRES_DSN: "postgres://postgres:postgres@postgres:5432/evolution?sslmode=disable"
       NATS_URL: "nats://nats:4222"
+      SKILLS_GRPC_ADDR: "skills:50051"
     depends_on:
       postgres:
         condition: service_healthy
@@ -28,6 +29,14 @@ services:
         condition: service_healthy
       ingest:
         condition: service_started
+      skills:
+        condition: service_started
+    restart: on-failure
+
+  skills:
+    build: ./skills
+    environment:
+      GRPC_ADDR: ":50051"
     restart: on-failure
 
   postgres:
