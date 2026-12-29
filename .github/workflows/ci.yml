@@ -21,6 +21,8 @@ jobs:
             os: ubuntu-latest
           - service: evolution
             os: ubuntu-latest
+          - service: skills
+            os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
