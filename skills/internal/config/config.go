@@ -9,7 +9,13 @@ import (
 
 const defaultConfigPath = "config.yaml"
 
-type Config struct{}
+type Config struct {
+	GRPC GRPCConfig `yaml:"grpc"`
+}
+
+type GRPCConfig struct {
+	Addr string `yaml:"addr" env:"GRPC_ADDR" env-default:":50051"`
+}
 
 func Load() (Config, error) {
 	path := os.Getenv("CONFIG_PATH")
