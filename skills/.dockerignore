@@ -1,0 +1,9 @@
+.git
+.DS_Store
+.env*
+Dockerfile
+.dockerignore
+README.md
+**/*_test.go
+api/
+buf*.yaml
