@@ -15,6 +15,7 @@ const defaultConfigPath = "config.yaml"
 type Config struct {
 	Postgres PostgresConfig `yaml:"postgres"`
 	NATS     NATSConfig     `yaml:"nats"`
+	Skills   SkillsConfig   `yaml:"skills"`
 	AI       AIConfig       `yaml:"ai"`
 }
 
@@ -24,6 +25,11 @@ type PostgresConfig struct {
 
 type NATSConfig struct {
 	URL string `yaml:"url" env:"NATS_URL" env-default:"nats://127.0.0.1:4222"`
+}
+
+type SkillsConfig struct {
+	Addr    string        `yaml:"addr"    env:"SKILLS_GRPC_ADDR"    env-default:"127.0.0.1:50051"`
+	Timeout time.Duration `yaml:"timeout" env:"SKILLS_GRPC_TIMEOUT" env-default:"5s"`
 }
 
 type AIConfig struct {
@@ -77,6 +83,7 @@ func (c Config) Validate() error {
 	return validation.ValidateStruct(&c,
 		validation.Field(&c.Postgres),
 		validation.Field(&c.NATS),
+		validation.Field(&c.Skills),
 		validation.Field(&c.AI),
 	)
 }
@@ -90,6 +97,13 @@ func (c PostgresConfig) Validate() error {
 func (c NATSConfig) Validate() error {
 	return validation.ValidateStruct(&c,
 		validation.Field(&c.URL, validation.Required),
+	)
+}
+
+func (c SkillsConfig) Validate() error {
+	return validation.ValidateStruct(&c,
+		validation.Field(&c.Addr, validation.Required),
+		validation.Field(&c.Timeout, validation.Required, validation.Min(time.Duration(0)).Exclusive()),
 	)
 }
 

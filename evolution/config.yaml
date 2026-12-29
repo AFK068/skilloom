@@ -4,6 +4,10 @@ postgres:
 nats:
   url: "nats://127.0.0.1:4222"
 
+skills:
+  addr: "127.0.0.1:50051"
+  timeout: 5s
+
 ai:
   llm:
     base_url: ""
