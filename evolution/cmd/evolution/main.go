@@ -6,6 +6,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/AFK068/skilloom/evolution/internal/clients/ai"
+	"github.com/AFK068/skilloom/evolution/internal/clients/skills"
 	"github.com/AFK068/skilloom/evolution/internal/config"
 	natscons "github.com/AFK068/skilloom/evolution/internal/consumer/nats"
 	"github.com/AFK068/skilloom/evolution/internal/jobs"
@@ -29,6 +30,7 @@ func appOptions() []fx.Option {
 		}),
 		config.Module,
 		ai.Module,
+		skills.Module,
 		postgres.Module,
 		migrator.Module,
 		jobs.Module,
