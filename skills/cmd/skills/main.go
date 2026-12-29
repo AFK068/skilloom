@@ -6,6 +6,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/AFK068/skilloom/skills/internal/config"
+	grpcserver "github.com/AFK068/skilloom/skills/internal/transport/grpc"
 )
 
 func main() {
@@ -19,5 +20,6 @@ func appOptions() []fx.Option {
 			return &fxevent.ZapLogger{Logger: l}
 		}),
 		config.Module,
+		grpcserver.Module,
 	}
 }

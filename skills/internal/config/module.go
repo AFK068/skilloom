@@ -8,7 +8,4 @@ var Module = fx.Module(
 	fx.Provide(
 		Load,
 	),
-	fx.Invoke(
-		func(Config) {},
-	),
 )
