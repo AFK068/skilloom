@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package skills;
+
+service SkillsService {
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+
+message CheckRequest {}
+
+message CheckResponse {
+  bool ok = 1;
+}
